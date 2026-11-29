@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>PlayStation Programmer Lab - Keşləmə</title>
+    <meta name="author" content="PlayStation Programmer Lab">
+    <link rel="stylesheet" href="./includes/css/colors/default.css">
+    <link rel="stylesheet" href="./includes/css/layouts/index.css">
+    <link rel="stylesheet" href="./includes/css/cache.css">
+    <style>
+        :root {
+            --neon-blue: #00e5ff;
+            --neon-glow: 0 0 8px rgba(0, 229, 255, 0.85), 0 0 20px rgba(0, 140, 255, 0.65);
+        }
+
+        body.lab-cache-body {
+            background-color: #061224;
+            background-image: url("images/Arxa.png");
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #e0fbff;
+            transition: background-image 0.25s ease-in-out;
+        }
+
+        .lab-top-brand {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            background: rgba(0, 20, 45, 0.72);
+            border: 1px solid rgba(0, 229, 255, 0.7);
+            box-shadow: var(--neon-glow);
+            z-index: 40;
+        }
+
+        .lab-top-brand img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.85));
+        }
+
+        .lab-top-brand span {
+            font-size: 15px;
+            font-weight: 700;
+            color: #9ef6ff;
+            text-shadow: var(--neon-glow), 2px 2px 4px #000000;
+            white-space: nowrap;
+        }
+
+        .cache-screen {
+            background: rgba(0, 16, 36, 0.78);
+            border: 1px solid rgba(0, 229, 255, 0.6);
+            box-shadow: var(--neon-glow);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .cache-title {
+            color: #7ef2ff;
+            text-shadow: var(--neon-glow), 2px 2px 5px #000000;
+        }
+
+        .progress-bar-wrap {
+            background: rgba(0, 25, 55, 0.85);
+            border: 1px solid rgba(0, 229, 255, 0.65);
+            box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.25);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #008cff, #00e5ff);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.9);
+        }
+
+        .cache-subtitle {
+            color: #d9fbff;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6), 2px 2px 4px #000000;
+        }
+
+        .lab-bottom-info {
+            position: fixed;
+            bottom: 54px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #aef7ff;
+            font-size: 13px;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6), 2px 2px 4px #000000;
+            z-index: 35;
+            white-space: nowrap;
+        }
+
+        .lab-ad-banner {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 7px 22px;
+            border-radius: 10px;
+            background: rgba(0, 24, 52, 0.82);
+            border: 1px solid var(--neon-blue);
+            box-shadow: var(--neon-glow);
+            color: #8cf4ff;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.85), 2px 2px 4px #000000;
+            z-index: 40;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white lab-cache-body">
+    <div class="lab-top-brand">
+        <img src="images/Lab.png" alt="PlayStation Programmer Lab Logo">
+        <span>PlayStation Programmer Lab</span>
+    </div>
+
+    <main class="mainContainer">
+        <section class="cache-screen">
+            <div class="cache-title">PlayStation Programmer Lab Keşlənir</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="cache-subtitle" id="cacheStatus">Hazırlanır...</div>
+        </section>
+        <div class="lab-bottom-info">Versiya Əsaslı Offline Keş Sistemi</div>
+        <div id="adBanner" class="lab-ad-banner">REKLAM BANNER • PLAYSTATION PROGRAMMER LAB</div>
+    </main>
+
+    <iframe id="cacheFrame" src="about:blank"></iframe>
+
+    <script src="./includes/js/storage.js"></script>
+    <script src="./includes/js/testMode.js"></script>
+    <script src="./includes/js/firmware.js"></script>
+    <script>
+        // Növbəli arxa plan: 1-ci açılış Arxa.png, 2-ci açılış reklam1.png
+        (function () {
+            var bgKey = "ps4_lab_bg_toggle";
+            var currentState = localStorage.getItem(bgKey);
+            var showAd = currentState === "1";
+            var bannerEl = document.getElementById("adBanner");
+
+            if (showAd) {
+                document.body.style.backgroundImage = 'url("images/reklam1.png")';
+                if (bannerEl) bannerEl.textContent = "REKLAM BANNER • REKLAM 1 AKTİVDİR";
+                localStorage.setItem(bgKey, "0");
+            } else {
+                document.body.style.backgroundImage = 'url("images/Arxa.png")';
+                if (bannerEl) bannerEl.textContent = "REKLAM BANNER • PLAYSTATION PROGRAMMER LAB";
+                localStorage.setItem(bgKey, "1");
+            }
+        })();
+
+        var fwVersion = getPs4FwVersion();
+        var targetPage = getCachePage(fwVersion);
+
+        var statusEl = document.getElementById('cacheStatus');
+        var fillEl = document.getElementById('progressFill');
+        var frame = document.getElementById('cacheFrame');
+
+        // Listen for postMessages from the iframe (iframe_cache.js)
+        window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || !data.type) return;
+
+            if (data.type === 'CACHE_CHECKING') {
+                statusEl.textContent = 'Yeniləmələr yoxlanılır...';
+
+            } else if (data.type === 'CACHE_DOWNLOADING') {
+                statusEl.textContent = 'Yeni fayllar keşlənir...';
+
+            } else if (data.type === 'CACHE_PROGRESS') {
+                if (data.percent >= 0) {
+                    fillEl.style.width = data.percent + '%';
+                    statusEl.textContent = 'Yeniləmə keşlənir... ' + data.percent + '%';
+                } else if (data.loaded && data.total) {
+                    statusEl.textContent = 'Yeniləmə keşlənir... (' + data.loaded + ' / ' + data.total + ')';
+                } else {
+                    statusEl.textContent = 'Yeniləmələr keşlənir...';
+                }
+
+            } else if (data.type === 'CACHE_COMPLETE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Keşləmə tamamlandı! Yönləndirilir...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
+
+            } else if (data.type === 'CACHE_UPDATED') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Ən son versiyaya yeniləndi! Yönləndirilir...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
+
+            } else if (data.type === 'CACHE_UP_TO_DATE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Artıq ən son versiyadadır! Yönləndirilir...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 800);
+
+            } else if (data.type === 'CACHE_ERROR') {
+                var reason = data.reason || 'Naməlum xəta';
+                statusEl.textContent = 'Keş xətası: ' + reason;
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 3000);
+            }
+        }, false);
+
+        // Load the firmware-based cache page into the hidden iframe
+        statusEl.textContent = (fwVersion || 'naməlum') + ' versiyası üçün keşləmə başladılır...';
+        frame.src = targetPage;
+    </script>
+</body>
+
+</html>
+```[cite: 3]
